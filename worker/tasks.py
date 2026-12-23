@@ -8,6 +8,7 @@ from qiskit.qasm3 import loads
 from qiskit_aer import AerSimulator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from task_model import Task
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://postgres:postgres@postgres:5432/classiq"
@@ -25,8 +26,6 @@ logger = logging.getLogger(__name__)
 
 
 def _update_task(task_id: str, status: str, result=None, error=None):
-    from task_model import Task
-
     db = SessionLocal()
     try:
         task = db.query(Task).filter(Task.id == uuid.UUID(task_id)).first()
@@ -50,8 +49,6 @@ def execute_quantum_circuit(self, task_id: str):
     _update_task(task_id, "processing")
 
     try:
-        from task_model import Task
-
         db = SessionLocal()
         try:
             task = db.query(Task).filter(Task.id == uuid.UUID(task_id)).first()
